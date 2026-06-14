@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mundial 2026 - Calendario en hora de Bangkok</title>
+<style>
+  :root{
+    --bg:#0a1628;
+    --card:#10213d;
+    --cell:#0d1b33;
+    --accent:#34d399;
+    --accent2:#fbbf24;
+    --text:#e8eef7;
+    --muted:#8aa0bd;
+    --line:#1e3358;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:linear-gradient(160deg,#06101f,#0a1628);
+    color:var(--text);line-height:1.4;padding:20px 12px 60px;
+  }
+  header{max-width:1280px;margin:0 auto 16px}
+  h1{font-size:1.7rem;font-weight:800;letter-spacing:-.5px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);margin-top:5px;font-size:.9rem}
+  .legend{
+    max-width:1280px;margin:14px auto;display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem
+  }
+  .legend b{font-weight:700}
+  .lg{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .month{max-width:1280px;margin:0 auto 34px}
+  .month-title{
+    font-size:1.25rem;font-weight:800;color:var(--accent2);
+    margin:0 4px 12px;border-bottom:2px solid var(--line);padding-bottom:8px
+  }
+  .grid{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:6px;
+  }
+  .dow{
+    text-align:center;font-size:.72rem;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.5px;padding:4px 0
+  }
+  .cell{
+    background:var(--cell);border:1px solid var(--line);border-radius:8px;
+    min-height:110px;padding:6px;overflow:hidden;
+  }
+  .cell.empty{background:transparent;border-color:transparent}
+  .daynum{font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .cell.has .daynum{color:var(--text)}
+  .ev{
+    border-radius:5px;padding:3px 5px;margin-bottom:3px;font-size:.66rem;
+    line-height:1.25;border-left:3px solid;
+  }
+  .ev .t{font-weight:800;color:var(--accent2)}
+  .ev .m{display:block;font-size:.63rem}
+  .ev .v{color:var(--muted)}
+  .ev.group{background:#0f2740;border-color:#38bdf8}
+  .ev.r32{background:#2b240f;border-color:#fbbf24}
+  .ev.r16{background:#2a1830;border-color:#e879f9}
+  .ev.qf{background:#0f2d20;border-color:#34d399}
+  .ev.sf{background:#2d1810;border-color:#fb923c}
+  .ev.\33rd{background:#222;border-color:#cbd5e1}
+  .ev.final{background:#3a2d00;border-color:#fde047}
+  .ev.final .t{color:#fde047}
+  footer{max-width:1280px;margin:30px auto 0;color:var(--muted);font-size:.76rem;text-align:center;line-height:1.6}
+  @media(max-width:900px){
+    .cell{min-height:auto}
+    .ev{font-size:.6rem}
+  }
+  @media(max-width:640px){
+    body{padding:14px 6px 50px}
+    .grid{gap:3px}
+    .dow{font-size:.6rem}
+    .cell{padding:3px;border-radius:5px}
+    .daynum{font-size:.68rem}
+    .ev{padding:2px 3px;font-size:.54rem;border-left-width:2px}
+    .ev .m{display:none}
+    h1{font-size:1.3rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mundial <span>2026</span> · Calendario en hora de Bangkok 🇹🇭</h1>
+  <div class="sub">Los 104 partidos en cuadrícula mensual · Hora local de Bangkok (UTC+7)</div>
+  <div class="legend">
+    <span class="lg"><span class="dot" style="background:#38bdf8"></span>Grupos</span>
+    <span class="lg"><span class="dot" style="background:#fbbf24"></span>Dieciseisavos</span>
+    <span class="lg"><span class="dot" style="background:#e879f9"></span>Octavos</span>
+    <span class="lg"><span class="dot" style="background:#34d399"></span>Cuartos</span>
+    <span class="lg"><span class="dot" style="background:#fb923c"></span>Semis</span>
+    <span class="lg"><span class="dot" style="background:#cbd5e1"></span>3er puesto</span>
+    <span class="lg"><span class="dot" style="background:#fde047"></span>Final</span>
+  </div>
+</header>
+
+<div id="calendar"></div>
+
+<footer>
+  Horario en Bangkok (UTC+7). Convertido desde el horario oficial en Eastern Time (EDT, UTC-4), +11h.<br>
+  Muchos partidos de tarde-noche en Norteamérica caen de madrugada o mañana del día siguiente en Tailandia.<br>
+  Fases eliminatorias con emparejamientos provisionales. Fuente: calendario FIFA / Yahoo Sports.
+</footer>
+
+<script>
+// [fechaISO_ET, "HH:MM" ET, "A", "B", "fase", "info"]
+const matches = [
+  ["2026-06-11","15:00","Mexico","Sudafrica","group","Grupo A · Estadio Azteca, CDMX"],
+  ["2026-06-11","22:00","Corea del Sur","Chequia","group","Grupo A · Estadio Akron"],
+  ["2026-06-12","15:00","Canada","Bosnia","group","Grupo B · BMO Field, Toronto"],
+  ["2026-06-12","21:00","EE.UU.","Paraguay","group","Grupo D · SoFi Stadium"],
+  ["2026-06-13","15:00","Qatar","Suiza","group","Grupo B · Levi's, Santa Clara"],
+  ["2026-06-13","18:00","Brasil","Marruecos","group","Grupo C · MetLife, NJ"],
+  ["2026-06-13","21:00","Haiti","Escocia","group","Grupo C · Gillette, Foxborough"],
+  ["2026-06-14","12:00","Australia","Turquia","group","Grupo D · BC Place, Vancouver"],
+  ["2026-06-14","13:00","Alemania","Curazao","group","Grupo E · NRG, Houston"],
+  ["2026-06-14","16:00","P. Bajos","Japon","group","Grupo F · AT&T, Arlington"],
+  ["2026-06-14","19:00","C. Marfil","Ecuador","group","Grupo E · Lincoln, Filadelfia"],
+  ["2026-06-14","22:00","Suecia","Tunez","group","Grupo F · BBVA, Monterrey"],
+  ["2026-06-15","12:00","Espana","Cabo Verde","group","Grupo H · Mercedes-Benz, Atlanta"],
+  ["2026-06-15","15:00","Belgica","Egipto","group","Grupo G · Lumen, Seattle"],
+  ["2026-06-15","18:00","Arabia Saudi","Uruguay","group","Grupo H · Hard Rock, Miami"],
+  ["2026-06-15","21:00","Iran","N. Zelanda","group","Grupo G · SoFi, Inglewood"],
+  ["2026-06-16","15:00","Francia","Senegal","group","Grupo I · MetLife, NJ"],
+  ["2026-06-16","18:00","Irak","Noruega","group","Grupo I · Gillette, Foxborough"],
+  ["2026-06-16","21:00","Argentina","Argelia","group","Grupo J · Arrowhead, KC"],
+  ["2026-06-17","00:00","Austria","Jordania","group","Grupo J · Levi's, Santa Clara"],
+  ["2026-06-17","13:00","Portugal","RD Congo","group","Grupo K · NRG, Houston"],
+  ["2026-06-17","16:00","Inglaterra","Croacia","group","Grupo L · AT&T, Arlington"],
+  ["2026-06-17","19:00","Ghana","Panama","group","Grupo L · BMO Field, Toronto"],
+  ["2026-06-17","22:00","Uzbekistan","Colombia","group","Grupo K · Estadio Azteca, CDMX"],
+  ["2026-06-18","12:00","Chequia","Sudafrica","group","Grupo A · Mercedes-Benz, Atlanta"],
+  ["2026-06-18","15:00","Suiza","Bosnia","group","Grupo B · SoFi, Inglewood"],
+  ["2026-06-18","18:00","Canada","Qatar","group","Grupo B · BC Place, Vancouver"],
+  ["2026-06-18","21:00","Mexico","Corea del Sur","group","Grupo A · Estadio Akron"],
+  ["2026-06-19","15:00","EE.UU.","Australia","group","Grupo D · Lumen, Seattle"],
+  ["2026-06-19","18:00","Escocia","Marruecos","group","Grupo C · Gillette, Foxborough"],
+  ["2026-06-19","20:30","Brasil","Haiti","group","Grupo C · Lincoln, Filadelfia"],
+  ["2026-06-19","23:00","Turquia","Paraguay","group","Grupo D · Levi's, Santa Clara"],
+  ["2026-06-20","13:00","P. Bajos","Suecia","group","Grupo F · NRG, Houston"],
+  ["2026-06-20","16:00","Alemania","C. Marfil","group","Grupo E · BMO Field, Toronto"],
+  ["2026-06-20","20:00","Ecuador","Curazao","group","Grupo E · Arrowhead, KC"],
+  ["2026-06-21","00:00","Tunez","Japon","group","Grupo F · BBVA, Monterrey"],
+  ["2026-06-21","12:00","Espana","Arabia Saudi","group","Grupo H · Mercedes-Benz, Atlanta"],
+  ["2026-06-21","15:00","Belgica","Iran","group","Grupo G · SoFi, Inglewood"],
+  ["2026-06-21","18:00","Uruguay","Cabo Verde","group","Grupo H · Hard Rock, Miami"],
+  ["2026-06-21","21:00","N. Zelanda","Egipto","group","Grupo G · BC Place, Vancouver"],
+  ["2026-06-22","13:00","Argentina","Austria","group","Grupo J · AT&T, Arlington"],
+  ["2026-06-22","17:00","Francia","Irak","group","Grupo I · Lincoln, Filadelfia"],
+  ["2026-06-22","20:00","Noruega","Senegal","group","Grupo I · MetLife, NJ"],
+  ["2026-06-22","23:00","Jordania","Argelia","group","Grupo J · Levi's, Santa Clara"],
+  ["2026-06-23","13:00","Portugal","Uzbekistan","group","Grupo K · NRG, Houston"],
+  ["2026-06-23","16:00","Inglaterra","Ghana","group","Grupo L · Gillette, Foxborough"],
+  ["2026-06-23","19:00","Panama","Croacia","group","Grupo L · BMO Field, Toronto"],
+  ["2026-06-23","22:00","Colombia","RD Congo","group","Grupo K · Estadio Akron"],
+  ["2026-06-24","15:00","Suiza","Canada","group","Grupo B · BC Place, Vancouver"],
+  ["2026-06-24","15:00","Bosnia","Qatar","group","Grupo B · Lumen, Seattle"],
+  ["2026-06-24","18:00","Escocia","Brasil","group","Grupo C · Hard Rock, Miami"],
+  ["2026-06-24","18:00","Marruecos","Haiti","group","Grupo C · Mercedes-Benz, Atlanta"],
+  ["2026-06-24","21:00","Chequia","Mexico","group","Grupo A · Estadio Azteca, CDMX"],
+  ["2026-06-24","21:00","Sudafrica","Corea del Sur","group","Grupo A · BBVA, Monterrey"],
+  ["2026-06-25","16:00","Curazao","C. Marfil","group","Grupo E · Lincoln, Filadelfia"],
+  ["2026-06-25","16:00","Ecuador","Alemania","group","Grupo E · MetLife, NJ"],
+  ["2026-06-25","19:00","Japon","Suecia","group","Grupo F · AT&T, Arlington"],
+  ["2026-06-25","19:00","Tunez","P. Bajos","group","Grupo F · Arrowhead, KC"],
+  ["2026-06-25","22:00","Turquia","EE.UU.","group","Grupo D · SoFi, Inglewood"],
+  ["2026-06-25","22:00","Paraguay","Australia","group","Grupo D · Levi's, Santa Clara"],
+  ["2026-06-26","15:00","Noruega","Francia","group","Grupo I · Gillette, Foxborough"],
+  ["2026-06-26","15:00","Senegal","Irak","group","Grupo I · BMO Field, Toronto"],
+  ["2026-06-26","20:00","Cabo Verde","Arabia Saudi","group","Grupo H · NRG, Houston"],
+  ["2026-06-26","20:00","Uruguay","Espana","group","Grupo H · Estadio Akron"],
+  ["2026-06-26","23:00","Egipto","Iran","group","Grupo G · Lumen, Seattle"],
+  ["2026-06-26","23:00","N. Zelanda","Belgica","group","Grupo G · BC Place, Vancouver"],
+  ["2026-06-27","17:00","Panama","Inglaterra","group","Grupo L · MetLife, NJ"],
+  ["2026-06-27","17:00","Croacia","Ghana","group","Grupo L · Lincoln, Filadelfia"],
+  ["2026-06-27","19:30","Colombia","Portugal","group","Grupo K · Hard Rock, Miami"],
+  ["2026-06-27","19:30","RD Congo","Uzbekistan","group","Grupo K · Mercedes-Benz, Atlanta"],
+  ["2026-06-27","22:00","Argelia","Austria","group","Grupo J · Arrowhead, KC"],
+  ["2026-06-27","22:00","Jordania","Argentina","group","Grupo J · AT&T, Arlington"],
+  ["2026-06-28","15:00","2do A","2do B","r32","R32 · SoFi, Inglewood"],
+  ["2026-06-29","13:00","1ro C","2do F","r32","R32 · NRG, Houston"],
+  ["2026-06-29","16:30","1ro E","Mejor 3ro","r32","R32 · Gillette, Foxborough"],
+  ["2026-06-29","21:00","1ro F","2do C","r32","R32 · BBVA, Monterrey"],
+  ["2026-06-30","13:00","2do E","2do I","r32","R32 · AT&T, Arlington"],
+  ["2026-06-30","17:00","1ro I","Mejor 3ro","r32","R32 · MetLife, NJ"],
+  ["2026-06-30","21:00","1ro A","Mejor 3ro","r32","R32 · Estadio Azteca, CDMX"],
+  ["2026-07-01","12:00","1ro L","Mejor 3ro","r32","R32 · Mercedes-Benz, Atlanta"],
+  ["2026-07-01","16:00","1ro G","Mejor 3ro","r32","R32 · Lumen, Seattle"],
+  ["2026-07-01","20:00","1ro D","Mejor 3ro","r32","R32 · Levi's, Santa Clara"],
+  ["2026-07-02","15:00","1ro H","2do J","r32","R32 · SoFi, Inglewood"],
+  ["2026-07-02","19:00","2do K","2do L","r32","R32 · BMO Field, Toronto"],
+  ["2026-07-02","23:00","1ro B","Mejor 3ro","r32","R32 · BC Place, Vancouver"],
+  ["2026-07-03","14:00","2do D","2do G","r32","R32 · AT&T, Arlington"],
+  ["2026-07-03","18:00","1ro J","2do H","r32","R32 · Hard Rock, Miami"],
+  ["2026-07-03","21:30","1ro K","Mejor 3ro","r32","R32 · Arrowhead, KC"],
+  ["2026-07-04","13:00","Ganador R32","Ganador R32","r16","Octavos · NRG, Houston"],
+  ["2026-07-04","17:00","Ganador R32","Ganador R32","r16","Octavos · Lincoln, Filadelfia"],
+  ["2026-07-05","16:00","Ganador R32","Ganador R32","r16","Octavos · MetLife, NJ"],
+  ["2026-07-05","20:00","Ganador R32","Ganador R32","r16","Octavos · Estadio Azteca, CDMX"],
+  ["2026-07-06","15:00","Ganador R32","Ganador R32","r16","Octavos · AT&T, Arlington"],
+  ["2026-07-06","20:00","Ganador R32","Ganador R32","r16","Octavos · Lumen, Seattle"],
+  ["2026-07-07","12:00","Ganador R32","Ganador R32","r16","Octavos · Mercedes-Benz, Atlanta"],
+  ["2026-07-07","16:00","Ganador R32","Ganador R32","r16","Octavos · BC Place, Vancouver"],
+  ["2026-07-09","16:00","Gan. Octavos","Gan. Octavos","qf","Cuartos · Gillette, Foxborough"],
+  ["2026-07-10","15:00","Gan. Octavos","Gan. Octavos","qf","Cuartos · SoFi, Inglewood"],
+  ["2026-07-11","17:00","Gan. Octavos","Gan. Octavos","qf","Cuartos · Hard Rock, Miami"],
+  ["2026-07-11","21:00","Gan. Octavos","Gan. Octavos","qf","Cuartos · Arrowhead, KC"],
+  ["2026-07-14","15:00","Gan. Cuartos","Gan. Cuartos","sf","Semifinal · AT&T, Arlington"],
+  ["2026-07-15","15:00","Gan. Cuartos","Gan. Cuartos","sf","Semifinal · Mercedes-Benz, Atlanta"],
+  ["2026-07-18","17:00","Perdedor SF","Perdedor SF","3rd","3er Puesto · Hard Rock, Miami"],
+  ["2026-07-19","15:00","Ganador SF","Ganador SF","final","FINAL · MetLife, NJ"],
+];
+
+const dowLabels = ["Lun","Mar","Mie","Jue","Vie","Sab","Dom"];
+const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+function fmt2(n){return n<10?"0"+n:""+n;}
+
+// ET (UTC-4) -> Bangkok (UTC+7)
+function toBangkok(fechaISO, hhmm){
+  const [y,m,d] = fechaISO.split("-").map(Number);
+  const [hh,mm] = hhmm.split(":").map(Number);
+  const utc = Date.UTC(y, m-1, d, hh+4, mm);
+  return new Date(utc + 7*3600*1000);
+}
+
+// Agrupar eventos por dia Bangkok (clave Y-M-D)
+const byDay = {};
+matches.forEach(mt=>{
+  const bkk = toBangkok(mt[0], mt[1]);
+  const key = bkk.getUTCFullYear()+"-"+fmt2(bkk.getUTCMonth()+1)+"-"+fmt2(bkk.getUTCDate());
+  if(!byDay[key]) byDay[key]=[];
+  byDay[key].push({mt, bkk});
+});
+// ordenar eventos dentro de cada dia
+Object.values(byDay).forEach(a=>a.sort((x,y)=>x.bkk-y.bkk));
+
+// Meses a renderizar: junio 2026 y julio 2026
+const monthsToRender = [[2026,5],[2026,6]];
+const cal = document.getElementById("calendar");
+
+monthsToRender.forEach(([year, month])=>{
+  const monthDiv = document.createElement("div");
+  monthDiv.className="month";
+
+  const title = document.createElement("div");
+  title.className="month-title";
+  title.textContent = meses[month].charAt(0).toUpperCase()+meses[month].slice(1)+" "+year;
+  monthDiv.appendChild(title);
+
+  const grid = document.createElement("div");
+  grid.className="grid";
+
+  dowLabels.forEach(d=>{
+    const h = document.createElement("div");
+    h.className="dow";
+    h.textContent=d;
+    grid.appendChild(h);
+  });
+
+  const first = new Date(Date.UTC(year, month, 1));
+  // getUTCDay: 0=Dom..6=Sab. Queremos columnas Lun..Dom -> offset
+  let startCol = (first.getUTCDay()+6)%7;
+  const daysInMonth = new Date(Date.UTC(year, month+1, 0)).getUTCDate();
+
+  for(let i=0;i<startCol;i++){
+    const e=document.createElement("div");
+    e.className="cell empty";
+    grid.appendChild(e);
+  }
+
+  for(let d=1; d<=daysInMonth; d++){
+    const key = year+"-"+fmt2(month+1)+"-"+fmt2(d);
+    const evs = byDay[key] || [];
+    const cell=document.createElement("div");
+    cell.className="cell"+(evs.length?" has":"");
+    let html = `<div class="daynum">${d}</div>`;
+    evs.forEach(({mt, bkk})=>{
+      const [,, a, b, fase, info] = mt;
+      const hB = fmt2(bkk.getUTCHours())+":"+fmt2(bkk.getUTCMinutes());
+      html += `<div class="ev ${fase}">
+        <span class="t">${hB}</span> ${a} <span class="v">v</span> ${b}
+        <span class="m">${info}</span>
+      </div>`;
+    });
+    cell.innerHTML=html;
+    grid.appendChild(cell);
+  }
+
+  monthDiv.appendChild(grid);
+  cal.appendChild(monthDiv);
+});
+</script>
+</body>
+</html>
